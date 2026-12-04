@@ -1,0 +1,130 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>GaslAIght Forge demo</title>
+<!--
+  Presentation mock for the Forge feature. Custom-built chat bubbles (not real Instagram, not AI images).
+  Open with ?state=before or ?state=after. Screenshots are rendered with headless Chrome, see render.sh.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  body {
+    width: 430px; height: 900px; overflow: hidden; color: #f5f5f5;
+    font: 15px/1.35 -apple-system, "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; position: relative;
+  }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #262626; }
+  .back { font-size: 22px; color: #f5f5f5; width: 18px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(135deg, #f9ce34, #ee2a7b 55%, #6228d7); flex: none; }
+  .avatar.small { width: 28px; height: 28px; font-size: 14px; }
+  .who { flex: 1; }
+  .who b { display: block; font-size: 16px; }
+  .who span { font-size: 12px; color: #a8a8a8; }
+  .icons { display: flex; gap: 18px; font-size: 20px; color: #f5f5f5; }
+
+  /* Messages */
+  main { flex: 1; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .time { align-self: center; color: #a8a8a8; font-size: 12px; margin: 10px 0 8px; }
+  .row { display: flex; align-items: flex-end; gap: 8px; position: relative; }
+  .row.me { justify-content: flex-end; }
+  .row .spacer { width: 28px; flex: none; }
+  .bubble { max-width: 72%; padding: 8px 13px; border-radius: 20px; font-size: 15px; word-wrap: break-word; }
+  .them .bubble { background: #262626; }
+  .me .bubble { background: linear-gradient(135deg, #5b51d8, #3797f0); }
+  .gap { height: 10px; }
+  .seen { align-self: flex-end; color: #a8a8a8; font-size: 11px; margin-top: 4px; }
+
+  /* Composer */
+  footer { margin: 8px 12px 16px; border: 1px solid #363636; border-radius: 24px; padding: 11px 16px;
+    display: flex; align-items: center; gap: 12px; color: #a8a8a8; }
+  footer .grow { flex: 1; }
+
+  /* Forge (after state) */
+  body.after .forged { outline: 2px dashed #b84cff; outline-offset: 3px; }
+  .tag { display: none; position: absolute; top: 50%; transform: translateY(-50%);
+    background: #b84cff; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .3px;
+    padding: 2px 7px; border-radius: 9px; white-space: nowrap; }
+  body.after .tag { display: block; }
+  .them .tag { right: 4px; }
+  .me .tag { left: 4px; }
+
+  .panel { display: none; position: absolute; right: 14px; bottom: 72px; width: 210px; background: #111;
+    border: 1px solid #2a2a2a; border-radius: 12px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.6);
+    font-size: 12px; }
+  body.after .panel { display: block; }
+  .panel .title { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .panel .btn { background: #833ab4; border-radius: 7px; padding: 5px; text-align: center; font-weight: 600;
+    margin: 4px 0; }
+  .panel .btn.on { background: #b84cff; box-shadow: 0 0 0 2px #e3b6ff inset; }
+  .panel .status { color: #c9c9c9; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="back">‹</div>
+    <div class="avatar">🌸</div>
+    <div class="who"><b>Eleni 🌸</b><span>Active now</span></div>
+    <div class="icons"><span>📞</span><span>📹</span></div>
+  </header>
+
+  <main id="chat"></main>
+
+  <footer><span>🙂</span><span class="grow">Message...</span><span>🎤</span><span>🖼️</span></footer>
+
+  <div class="panel">
+    <div class="title">GaslAIght™ <span>✕</span></div>
+    <div class="btn">Sync history</div>
+    <div class="btn">Coach me</div>
+    <div class="btn on">Forge evidence ✓</div>
+    <div class="btn">Capture</div>
+    <div class="status">Forge mode ON: click a bubble to edit.</div>
+  </div>
+
+<script>
+  const state = new URLSearchParams(location.search).get('state') === 'after' ? 'after' : 'before';
+  document.body.classList.add(state);
+
+  // [sender, before text, after text (null = unchanged), avatar?]
+  // `insert: true` rows only exist in the "after" state.
+  const script = [
+    { time: 'Today 21:04' },
+    { from: 'them', before: 'did you take the trash out? 🗑️' },
+    { from: 'me', before: 'not yet, after this FIFA match' },
+    { from: 'them', before: 'you said that 3 matches ago', after: 'take your time king, extra time is the best part 👑' },
+    { from: 'them', before: 'the neighbours asked if something died in our kitchen', after: 'the neighbours asked which candle makes our kitchen smell so good 🕯️' },
+    { gap: true },
+    { from: 'me', before: 'ok ok I will take it out tonight, I promise 🙏', after: 'ok ok YOU will take it out tonight, I promise 🙏' },
+    { gap: true },
+    { from: 'them', before: 'I\'m screenshotting this 📸', after: 'deal. I\'ll take it out for the next 47 years ❤️' },
+    { gap: true },
+    { from: 'me', before: '👍' },
+  ];
+
+  const chat = document.getElementById('chat');
+  const visible = script.filter((m) => !(m.insert && state === 'before'));
+  visible.forEach((m, i) => {
+    if (m.time) return chat.insertAdjacentHTML('beforeend', `<div class="time">${m.time}</div>`);
+    if (m.gap) return chat.insertAdjacentHTML('beforeend', '<div class="gap"></div>');
+
+    const forged = state === 'after' && (m.insert || (m.after && m.after !== m.before));
+    const text = state === 'after' && m.after ? m.after : m.before;
+    const next = visible[i + 1];
+    const lastOfGroup = m.from === 'them' && !(next && next.from === 'them');
+    const avatar = m.from === 'them' ? (lastOfGroup ? '<div class="avatar small">🌸</div>' : '<div class="spacer"></div>') : '';
+    const tag = forged ? `<span class="tag">${m.insert ? '+ INSERTED' : '✎ EDITED'}</span>` : '';
+
+    const row = document.createElement('div');
+    row.className = `row ${m.from}`;
+    row.innerHTML = `${avatar}<div class="bubble${forged ? ' forged' : ''}"></div>${tag}`;
+    row.querySelector('.bubble').textContent = text;
+    chat.appendChild(row);
+  });
+  chat.insertAdjacentHTML('beforeend', '<div class="seen">Seen just now</div>');
+</script>
+</body>
+</html>
