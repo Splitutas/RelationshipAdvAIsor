@@ -83,10 +83,10 @@
   .card b { display: block; font-size: clamp(22px, 2.1vw, 34px); margin-bottom: 10px; letter-spacing: -.02em; color: var(--ink); }
 
   /* --- phone frame --- */
-  .phone { justify-self: center; position: relative; width: min(375px, 100%); height: min(760px, 74vh); padding: 12px;
+  /* The frame takes its width from the screenshot (923x2000), so the whole image always fits with no scrolling. */
+  .phone { justify-self: center; position: relative; height: min(760px, 70vh); max-width: 100%; padding: 12px;
     border-radius: 52px; background: linear-gradient(145deg, #3a1a26, #12060b); box-shadow: 0 0 0 1px #ffffff14, 0 40px 80px #000a, 0 0 120px #ff2d5525; }
-  .phone::before { content: ""; position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 34%; height: 26px; border-radius: 20px; background: #000; z-index: 2; }
-  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 40px; background: var(--bg); display: block; }
+  .phone img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; border-radius: 40px; background: var(--bg); }
 
   /* --- chat example --- */
   .chat { display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 30px;
@@ -114,7 +114,7 @@
   .ba-title { text-align: center; margin: 0; }
   .shots { display: flex; justify-content: center; align-items: center; gap: 3vw; }
   figure { margin: 0; display: grid; justify-items: center; gap: 2vh; }
-  figure img { height: min(58vh, 768px); max-width: 100%; object-fit: contain; border-radius: 30px; background: #000;
+  figure img { height: min(52vh, 768px); max-width: 100%; object-fit: contain; border-radius: 30px; background: #000;
     padding: 8px; border: 1px solid #ffffff14; box-shadow: 0 30px 70px #000b; }
   figure.after img { box-shadow: 0 30px 70px #000b, 0 0 0 3px var(--accent), 0 0 90px #ff2d5560; }
   figure.before { transform: rotate(-2deg); } figure.after { transform: rotate(2deg); }
@@ -182,7 +182,7 @@
       <li><strong>Transcript,</strong> so you remember which lie you told</li>
     </ul>
   </div>
-  <div class="phone"><iframe data-src="../" title="The Alibi app" allow="microphone; autoplay"></iframe></div>
+  <div class="phone"><img src="img/alibi-app.webp" alt="The Alibi app: pick where you supposedly are, how you should sound and what plays in the background, then tap Cover me"></div>
 </section>
 
 <section class="split">
@@ -249,8 +249,6 @@
   function show(index) {
     current = Math.max(0, Math.min(slides.length - 1, index));
     slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
-    const frame = slides[current].querySelector('iframe[data-src]');
-    if (frame && !frame.src) frame.src = frame.dataset.src;
     const pad = (n) => String(n).padStart(2, '0');
     document.getElementById('count').textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
     document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
