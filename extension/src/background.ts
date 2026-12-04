@@ -1,4 +1,4 @@
-import { runCoach } from './lib/coach';
+import { describeError, runCoach, testApiKey } from './lib/coach';
 import { getSettings } from './lib/storage';
 import type { BgRequest, BgResponse } from './lib/types';
 
@@ -14,7 +14,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 chrome.runtime.onMessage.addListener((req: BgRequest, sender, sendResponse: (r: BgResponse) => void) => {
   handle(req, sender)
     .then(sendResponse)
-    .catch((e) => sendResponse({ ok: false, error: String(e?.message ?? e) }));
+    .catch((e) => sendResponse({ ok: false, error: describeError(e) }));
   return true; // keep the channel open for the async response
 });
 
@@ -29,5 +29,7 @@ async function handle(req: BgRequest, sender: chrome.runtime.MessageSender): Pro
       if (!apiKey) return { ok: false, error: 'Add your Claude API key in the options page.' };
       return { ok: true, coach: await runCoach(apiKey, req.history) };
     }
+    case 'testKey':
+      return { ok: true, modelName: await testApiKey(req.apiKey) };
   }
 }

@@ -19,6 +19,7 @@ const ctx = await esbuild.context({
   target: 'chrome120',
   outdir: 'dist',
   sourcemap: watch ? 'inline' : false,
+  minify: !watch,
   logLevel: 'info',
 });
 

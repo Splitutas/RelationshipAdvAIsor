@@ -25,10 +25,11 @@ export interface CoachResult {
 /** Messages exchanged between the content script and the background worker. */
 export type BgRequest =
   | { type: 'capture' }
-  | { type: 'coach'; history: ChatMessage[] };
+  | { type: 'coach'; history: ChatMessage[] }
+  | { type: 'testKey'; apiKey: string };
 
 export type BgResponse =
-  | { ok: true; dataUrl?: string; coach?: CoachResult }
+  | { ok: true; dataUrl?: string; coach?: CoachResult; modelName?: string }
   | { ok: false; error: string };
 
 export interface Settings {
